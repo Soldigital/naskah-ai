@@ -5,6 +5,10 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # VITE_ vars are intentionally bundled into the client. The Supabase anon key
+  # and URL are public by design (protected by Row Level Security), so exclude
+  # them from Netlify's secrets scanner (false positives).
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_ANON_KEY,VITE_SUPABASE_URL,VITE_ADMIN_WHATSAPP"
 
 [dev]
   command = "npm run dev"
