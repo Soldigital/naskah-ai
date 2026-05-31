@@ -18,7 +18,7 @@ git push -u origin main
    - Publish directory: `dist`
    - Functions directory: `netlify/functions`
    - Node: 20 (dari `netlify.toml` / `.nvmrc`)
-3. **Deploy site**. Catat URL: `https://<nama>.netlify.app`.
+3. **Deploy site**. URL sementara `https://<nama>.netlify.app` (custom domain di langkah 4).
 
 ## 3. Set Environment Variables di Netlify
 Site settings → **Environment variables** → tambahkan semua (lihat `.env.example`). Nilai asli ambil dari `.env` lokal Anda:
@@ -39,13 +39,18 @@ Site settings → **Environment variables** → tambahkan semua (lihat `.env.exa
 
 Setelah set env → **Deploys → Trigger deploy → Clear cache and deploy site**.
 
-## 4. Konfigurasi layanan eksternal (pakai domain `https://<nama>.netlify.app`)
+## 3b. Custom domain `naskahai.nusantaracreative.com`
+Netlify → Site → **Domain management → Add a domain** → `naskahai.nusantaracreative.com`.
+Di DNS `nusantaracreative.com`, tambahkan **CNAME**: `naskahai` → `<nama>.netlify.app`
+(atau ikuti nilai yang Netlify tampilkan). Tunggu SSL (Let's Encrypt) aktif otomatis.
+
+## 4. Konfigurasi layanan eksternal (pakai domain `https://naskahai.nusantaracreative.com`)
 - **Supabase → Authentication → URL Configuration**
-  - Site URL: `https://<nama>.netlify.app`
-  - Redirect URLs: `https://<nama>.netlify.app/auth`, `https://<nama>.netlify.app/checkout/success`
+  - Site URL: `https://naskahai.nusantaracreative.com`
+  - Redirect URLs: `https://naskahai.nusantaracreative.com/auth`, `https://naskahai.nusantaracreative.com/checkout/success`
 - **Google Cloud OAuth** → Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` (sudah ada)
 - **Xendit → Settings → Webhooks** (Invoices/Invoice paid):
-  - URL: `https://<nama>.netlify.app/.netlify/functions/xendit-webhook`
+  - URL: `https://naskahai.nusantaracreative.com/.netlify/functions/xendit-webhook`
   - Verification token = `XENDIT_CALLBACK_TOKEN`
 - **Resend**: verifikasi domain pengirim agar email "Set Password & Masuk" terkirim ke sembarang alamat.
 
