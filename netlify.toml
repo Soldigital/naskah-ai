@@ -1,0 +1,27 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[dev]
+  command = "npm run dev"
+  framework = "vite"
+  targetPort = 5173
+  port = 8888
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Tighten CSP before public launch — see docs/17-security-checklist.md
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://code.tidio.co https://*.tidio.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.tidio.co; font-src 'self' https://fonts.gstatic.com https://*.tidio.co; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://*.tidio.co wss://*.tidio.co https://*.tidiochat.com wss://*.tidiochat.com; frame-src https://*.tidio.co https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'self'"
