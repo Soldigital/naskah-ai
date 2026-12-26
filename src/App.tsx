@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
+import { ToastHost } from './components/ui';
 import RequireAuth from './features/auth/RequireAuth';
 import RequirePaid from './features/auth/RequirePaid';
 import AuthPage from './features/auth/AuthPage';
 import AdminPage from './features/admin/AdminPage';
 import CheckoutPage from './pages/CheckoutPage';
-import CheckoutSuccessPage from './pages/CheckoutSuccessPage';
 import LandingPage from './pages/LandingPage';
 import DashboardPage from './pages/DashboardPage';
 import NaskahPage from './features/naskah/NaskahPage';
@@ -29,7 +29,6 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
         <Route
           path="/app"
           element={
@@ -53,6 +52,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <ToastHost />
     </BrowserRouter>
   );
 }

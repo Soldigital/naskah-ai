@@ -29,13 +29,13 @@ Site settings → **Environment variables** → tambahkan semua (lihat `.env.exa
 | `VITE_SUPABASE_ANON_KEY` | |
 | `VITE_ADMIN_WHATSAPP` | 6285792456460 |
 | `SUPABASE_SERVICE_ROLE_KEY` | rahasia |
-| `XENDIT_SECRET_KEY` | rahasia |
-| `XENDIT_CALLBACK_TOKEN` | |
+| `VITE_PAYMENT_BANK` | nama bank, tampil ke pembeli |
+| `VITE_PAYMENT_ACCOUNT_NUMBER` | nomor rekening |
+| `VITE_PAYMENT_ACCOUNT_NAME` | nama pemilik rekening |
+| `VITE_PAYMENT_QR_URL` | gambar QR, mis. `/qris.png` (file di `public/`) |
 | `ALLOW_PRO_SIMULATION` | **false** (produksi) |
 | `PEXELS_API_KEY` / `PIXABAY_API_KEY` | |
 | `RESEND_API_KEY` / `EMAIL_FROM` | |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | notif order |
-| `CALLMEBOT_PHONE` / `CALLMEBOT_APIKEY` | opsional |
 
 Setelah set env → **Deploys → Trigger deploy → Clear cache and deploy site**.
 
@@ -47,16 +47,13 @@ Di DNS `nusantaracreative.com`, tambahkan **CNAME**: `naskahai` → `<nama>.netl
 ## 4. Konfigurasi layanan eksternal (pakai domain `https://naskahai.nusantaracreative.com`)
 - **Supabase → Authentication → URL Configuration**
   - Site URL: `https://naskahai.nusantaracreative.com`
-  - Redirect URLs: `https://naskahai.nusantaracreative.com/auth`, `https://naskahai.nusantaracreative.com/checkout/success`
+  - Redirect URLs: `https://naskahai.nusantaracreative.com/auth`
 - **Google Cloud OAuth** → Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` (sudah ada)
-- **Xendit → Settings → Webhooks** (Invoices/Invoice paid):
-  - URL: `https://naskahai.nusantaracreative.com/.netlify/functions/xendit-webhook`
-  - Verification token = `XENDIT_CALLBACK_TOKEN`
 - **Resend**: verifikasi domain pengirim agar email "Set Password & Masuk" terkirim ke sembarang alamat.
 
 ## 5. Smoke test produksi
-1. Buka landing → **Beli Akses** → `/checkout` → isi Nama/Email/WA → redirect invoice Xendit.
-2. Bayar (sandbox) → cek: notif Telegram masuk + email akses diterima + akun jadi Pro.
+1. Buka landing → **Beli Akses** → `/checkout` → isi Nama/Email → rekening dan QR tampil sesuai data asli.
+2. Pindai QR dan cocokkan nama penerima. Kirim bukti via WhatsApp → admin cek mutasi → menu Admin → **Aktifkan**.
 3. Login (email link / Google email sama) → masuk app (lewat paywall).
 4. Login admin → menu 🛠️ Admin tampil; bisa Aktifkan/Cabut.
 5. Video tutorial & demo tampil (CSP sudah mengizinkan YouTube).

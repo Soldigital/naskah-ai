@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import ManualPayment from '@/components/ManualPayment';
+import { useSession } from '@/store/session';
 import { useSubscription } from '@/store/subscription';
 import { useToast } from '@/components/ui';
-import { createInvoice, simulatePro, PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
+import { PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
 import { referralLink, getReferralCount } from '@/lib/data/referral';
 
 const PRO_BENEFITS = [
@@ -15,50 +16,9 @@ const PRO_BENEFITS = [
 
 export default function ProPage() {
   const { isPro, refresh } = useSubscription();
-  const push = useToast((s) => s.push);
-  const [params, setParams] = useSearchParams();
-  const [busy, setBusy] = useState<'xendit' | 'sim' | null>(null);
+  const { user } = useSession();
 
   useEffect(() => { refresh(); }, [refresh]);
-
-  // Returning from Xendit checkout
-  useEffect(() => {
-    const status = params.get('status');
-    if (!status) return;
-    if (status === 'success') {
-      push('Pembayaran diterima — memuat status Pro…', 'success');
-      refresh();
-      const t = setTimeout(() => refresh(), 2500);
-      setParams({}, { replace: true });
-      return () => clearTimeout(t);
-    }
-    if (status === 'failed') push('Pembayaran dibatalkan / gagal.', 'error');
-    setParams({}, { replace: true });
-  }, [params, refresh, push, setParams]);
-
-  async function payXendit() {
-    setBusy('xendit');
-    try {
-      const { invoice_url } = await createInvoice();
-      window.location.href = invoice_url;
-    } catch (e) {
-      push((e as Error).message, 'error');
-      setBusy(null);
-    }
-  }
-
-  async function simulate() {
-    setBusy('sim');
-    try {
-      await simulatePro();
-      await refresh();
-      push('🎉 Berhasil upgrade ke Pro!', 'success');
-    } catch (e) {
-      push((e as Error).message, 'error');
-    } finally {
-      setBusy(null);
-    }
-  }
 
   if (isPro) {
     return (
@@ -95,15 +55,7 @@ export default function ProPage() {
             <div className="small muted">sekali bayar · selamanya</div>
           </div>
           <ul className="prose small" style={{ marginTop: 12 }}>{PRO_BENEFITS.map((b) => <li key={b}>{b}</li>)}</ul>
-          <button className="btn btn-primary btn-block" onClick={payXendit} disabled={busy !== null}>
-            {busy === 'xendit' ? 'Membuka pembayaran…' : `Upgrade via Xendit — ${PRO_PRICE_LABEL}`}
-          </button>
-          <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={simulate} disabled={busy !== null}>
-            {busy === 'sim' ? 'Memproses…' : '🧪 Simulasikan pembayaran berhasil (testing)'}
-          </button>
-          <p className="small muted" style={{ marginTop: 8, marginBottom: 0 }}>
-            Pembayaran via Xendit Sandbox. Tombol simulasi untuk uji coba tanpa bayar.
-          </p>
+          <ManualPayment email={user?.email || ''} />
         </div>
       </div>
 

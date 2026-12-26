@@ -23,25 +23,6 @@ async function postFn<T>(path: string, body?: unknown): Promise<T> {
   return json as T;
 }
 
-/** Create a Xendit sandbox invoice; returns the hosted checkout URL. */
-export async function createInvoice(): Promise<{ invoice_url: string }> {
-  return postFn('create-invoice', { redirect: `${location.origin}/app/pro?status=success` });
-}
-
-export interface CheckoutInput { name: string; email: string; whatsapp: string }
-
-/** PUBLIC checkout (no login): create an invoice for a buyer (name + email + WhatsApp). */
-export async function createCheckout(input: CheckoutInput): Promise<{ invoice_url: string }> {
-  const res = await fetch('/.netlify/functions/create-checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `Gagal (${res.status})`);
-  return json as { invoice_url: string };
-}
-
 /** Testing-only: mark the current user Pro without paying (server-gated by ALLOW_PRO_SIMULATION). */
 export async function simulatePro(): Promise<{ ok: true }> {
   return postFn('simulate-pro');

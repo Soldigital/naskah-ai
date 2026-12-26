@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Field, useToast } from '@/components/ui';
-import { createCheckout, PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
+import ManualPayment from '@/components/ManualPayment';
+import { PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
 
 const BENEFITS = [
   'Generate naskah & ebook tanpa batas',
@@ -14,26 +15,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function CheckoutPage() {
   const push = useToast((s) => s.push);
-  const [params] = useSearchParams();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<'form' | 'pay'>('form');
 
-  async function pay() {
+  function next() {
     if (!name.trim()) { push('Masukkan nama kamu.', 'error'); return; }
     if (!EMAIL.test(email.trim())) { push('Masukkan email yang valid.', 'error'); return; }
-    if (whatsapp.replace(/\D/g, '').length < 9) { push('Masukkan nomor WhatsApp yang valid.', 'error'); return; }
-    setBusy(true);
-    try {
-      // Stash buyer info so the success page can prefill the WhatsApp confirm message.
-      try { localStorage.setItem('naskah.lastCheckout', JSON.stringify({ name: name.trim(), email: email.trim(), whatsapp: whatsapp.trim() })); } catch { /* ignore */ }
-      const { invoice_url } = await createCheckout({ name: name.trim(), email: email.trim(), whatsapp: whatsapp.trim() });
-      window.location.href = invoice_url;
-    } catch (e) {
-      push((e as Error).message, 'error');
-      setBusy(false);
-    }
+    setStep('pay');
   }
 
   return (
@@ -63,35 +52,27 @@ export default function CheckoutPage() {
 
           <ul className="prose small" style={{ margin: 0 }}>{BENEFITS.map((b) => <li key={b}>{b}</li>)}</ul>
 
-          {params.get('status') === 'failed' && (
-            <div className="card card-pad small" style={{ color: 'var(--color-danger)', padding: 10 }}>
-              Pembayaran dibatalkan / gagal. Silakan coba lagi.
-            </div>
-          )}
-
+          {step === 'form' ? (<>
           <Field label="Nama Lengkap">
             <input className="input" type="text" value={name} autoComplete="name"
               onChange={(e) => setName(e.target.value)} placeholder="Nama kamu" />
           </Field>
 
-          <Field label="Email kamu" hint="Email ini akan menjadi akunmu. Tautan masuk dikirim ke sini setelah bayar.">
+          <Field label="Email kamu" hint="Pakai email ini untuk akunmu. Akses Pro diaktifkan untuk email ini.">
             <input className="input" type="email" value={email} autoComplete="email"
               onChange={(e) => setEmail(e.target.value)} placeholder="kamu@email.com" />
           </Field>
 
-          <Field label="Nomor WhatsApp" hint="Untuk konfirmasi & bantuan. Contoh: 0812xxxx atau +62812xxxx.">
-            <input className="input" type="tel" value={whatsapp} autoComplete="tel"
-              onChange={(e) => setWhatsapp(e.target.value)} placeholder="0812xxxxxxxx" />
-          </Field>
+          <button className="btn btn-primary btn-block" onClick={next}>Lanjut ke Pembayaran</button>
+          </>) : (<>
+            <ManualPayment name={name.trim()} email={email.trim()} />
+            <div className="card card-pad small">
+              <strong>Sambil menunggu:</strong> <Link to="/auth">daftar akun</Link> dengan email <strong>{email.trim()}</strong>,
+              supaya admin bisa langsung mengaktifkannya.
+            </div>
+            <button className="btn btn-ghost btn-block" onClick={() => setStep('form')}>Ubah data</button>
+          </>)}
 
-          <button className="btn btn-primary btn-block" onClick={pay} disabled={busy}>
-            {busy ? 'Membuka pembayaran…' : `Bayar via Xendit — ${PRO_PRICE_LABEL}`}
-          </button>
-
-          <p className="small muted center" style={{ margin: 0 }}>
-            Pembayaran aman via Xendit. Setelah bayar, cek email untuk tautan <strong>Set Password & Masuk</strong>
-            {' '}(atau login Google dengan email yang sama).
-          </p>
           <p className="small center" style={{ margin: 0 }}>
             <a href="https://t.me/NaskahAI" target="_blank" rel="noopener noreferrer">💬 Butuh bantuan? Telegram</a>
           </p>

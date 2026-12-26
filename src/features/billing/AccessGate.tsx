@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSession } from '@/store/session';
 import { useSubscription } from '@/store/subscription';
 import { useDocuments } from '@/store/documents';
 import { useEbooks } from '@/store/ebooks';
 import { useToast } from '@/components/ui';
 import { isAdminEmail } from '@/lib/admin';
-import { createInvoice, simulatePro, PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
+import ManualPayment from '@/components/ManualPayment';
+import { simulatePro, PRO_PRICE_LABEL, PRO_NORMAL_LABEL } from '@/lib/data/billing';
 
 const BENEFITS = [
   'Akses penuh: generate naskah & ebook tanpa batas',
@@ -21,38 +22,12 @@ export default function AccessGate() {
   const { refresh } = useSubscription();
   const push = useToast((s) => s.push);
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const [busy, setBusy] = useState<'buy' | 'sim' | 'check' | null>(null);
+  const [busy, setBusy] = useState<'sim' | 'check' | null>(null);
   const admin = isAdminEmail(user?.email);
 
-  // Returning from Xendit checkout → refresh entitlement (webhook may have granted Pro).
-  useEffect(() => {
-    if (params.get('status') === 'success') {
-      push('Pembayaran diterima — memuat akses…', 'success');
-      refresh();
-      const t = setTimeout(() => refresh(), 2500);
-      setParams({}, { replace: true });
-      return () => clearTimeout(t);
-    }
-    if (params.get('status') === 'failed') {
-      push('Pembayaran dibatalkan / gagal.', 'error');
-      setParams({}, { replace: true });
-    }
-  }, [params, refresh, push, setParams]);
-
-  async function buy() {
-    setBusy('buy');
-    try {
-      const { invoice_url } = await createInvoice();
-      window.location.href = invoice_url;
-    } catch (e) {
-      push((e as Error).message, 'error');
-      setBusy(null);
-    }
-  }
   async function check() {
     setBusy('check');
-    try { await refresh(); push('Status diperbarui. Jika sudah bayar, halaman akan terbuka.', 'default'); }
+    try { await refresh(); push('Status diperbarui. Halaman terbuka setelah admin mengaktifkan akunmu.', 'default'); }
     finally { setBusy(null); }
   }
   async function sim() {
@@ -89,11 +64,9 @@ export default function AccessGate() {
             <div className="small muted">sekali bayar · berlaku selamanya</div>
           </div>
           <ul className="prose small" style={{ marginTop: 10 }}>{BENEFITS.map((b) => <li key={b}>{b}</li>)}</ul>
-          <button className="btn btn-primary btn-block" onClick={buy} disabled={busy !== null}>
-            {busy === 'buy' ? 'Membuka pembayaran…' : `Beli Akses (Lifetime) — ${PRO_PRICE_LABEL}`}
-          </button>
+          <div style={{ margin: '14px 0' }}><ManualPayment email={user?.email || ''} /></div>
           <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={check} disabled={busy !== null}>
-            {busy === 'check' ? 'Memeriksa…' : 'Saya sudah bayar — Cek status'}
+            {busy === 'check' ? 'Memeriksa…' : 'Cek status akses'}
           </button>
           {admin && (
             <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={sim} disabled={busy !== null}>

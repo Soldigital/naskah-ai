@@ -7,7 +7,6 @@ import { useDocuments } from '@/store/documents';
 import { useSubscription } from '@/store/subscription';
 import { useEbooks } from '@/store/ebooks';
 import { supabaseEnabled } from '@/lib/supabase';
-import { ToastHost } from './ui';
 
 const NAV = [
   { to: '/app', label: 'Dashboard', icon: '🏠', end: true },
@@ -123,7 +122,6 @@ export default function Layout() {
         })}
       </nav>
 
-      <ToastHost />
 
       <style>{`
         .sidebar {
