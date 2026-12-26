@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Field, useToast } from '@/components/ui';
 import ManualPayment from '@/components/ManualPayment';
@@ -18,6 +18,12 @@ export default function CheckoutPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [step, setStep] = useState<'form' | 'pay'>('form');
+
+  // Jendela chat menutupi formulir dan nomor rekening, jadi disembunyikan selama di halaman ini.
+  useEffect(() => {
+    document.body.classList.add('hide-chat');
+    return () => document.body.classList.remove('hide-chat');
+  }, []);
 
   function next() {
     if (!name.trim()) { push('Masukkan nama kamu.', 'error'); return; }

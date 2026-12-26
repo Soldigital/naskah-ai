@@ -117,3 +117,6 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Chat Tidio disembunyikan di halaman checkout */
+body.hide-chat #tidio-chat { display: none !important; }
