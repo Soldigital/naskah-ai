@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useToast } from '@/components/ui';
 import { PRO_PRICE, PRO_PRICE_LABEL } from '@/lib/data/billing';
-import { PAYMENT, hasBank, hasQr } from '@/lib/payment';
+import { PAYMENT, hasBank } from '@/lib/payment';
 import { waLink } from '@/lib/support';
 
 /** Bank transfer / QR instructions. Access is activated by an admin after the proof is checked. */
 export default function ManualPayment({ name, email }: { name?: string; email: string }) {
   const push = useToast((s) => s.push);
   const [qrFailed, setQrFailed] = useState(false);
-  const showQr = hasQr && !qrFailed;
+  const showQr = !qrFailed;
   const ready = hasBank || showQr;
 
   async function copy(text: string, label: string) {
@@ -45,10 +45,12 @@ export default function ManualPayment({ name, email }: { name?: string; email: s
 
       {showQr && (
         <div className="card card-pad col center" style={{ gap: 8 }}>
-          <strong>{hasBank ? 'Atau pindai QR Code' : 'Pindai QR Code'}</strong>
-          <img src={PAYMENT.qrUrl} alt="QR Code pembayaran Naskah AI" onError={() => setQrFailed(true)}
+          <strong>{hasBank ? 'Atau bayar dengan QRIS' : 'Bayar dengan QRIS'}</strong>
+          <img src={PAYMENT.qrUrl} alt={`Kode QRIS atas nama ${PAYMENT.qrName}`} onError={() => setQrFailed(true)}
             style={{ width: '100%', maxWidth: 280, height: 'auto', margin: '0 auto', background: '#fff', borderRadius: 8 }} />
-          <div className="small muted">Masukkan jumlah {PRO_PRICE_LABEL} bila diminta. Cek nama penerima sebelum membayar.</div>
+          <div className="small">a.n. {PAYMENT.qrName}</div>
+          <div className="small muted">Masukkan jumlah {PRO_PRICE_LABEL}. Pastikan nama penerima di aplikasi pembayaranmu sama.</div>
+          <a href={PAYMENT.qrFile} download="QRIS Naskah AI.png" className="btn btn-ghost btn-sm">Simpan gambar QRIS</a>
         </div>
       )}
 

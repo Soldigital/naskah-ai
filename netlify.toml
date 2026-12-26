@@ -8,7 +8,7 @@
   # VITE_ vars are intentionally bundled into the client. The Supabase anon key
   # and URL are public by design (protected by Row Level Security), so exclude
   # them from Netlify's secrets scanner (false positives).
-  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_ANON_KEY,VITE_SUPABASE_URL,VITE_ADMIN_WHATSAPP,VITE_PAYMENT_BANK,VITE_PAYMENT_ACCOUNT_NUMBER,VITE_PAYMENT_ACCOUNT_NAME,VITE_PAYMENT_QR_URL"
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_ANON_KEY,VITE_SUPABASE_URL,VITE_ADMIN_WHATSAPP,VITE_PAYMENT_BANK,VITE_PAYMENT_ACCOUNT_NUMBER,VITE_PAYMENT_ACCOUNT_NAME"
 
 [dev]
   command = "npm run dev"

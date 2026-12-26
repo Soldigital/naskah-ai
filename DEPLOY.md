@@ -32,7 +32,6 @@ Site settings → **Environment variables** → tambahkan semua (lihat `.env.exa
 | `VITE_PAYMENT_BANK` | nama bank, tampil ke pembeli |
 | `VITE_PAYMENT_ACCOUNT_NUMBER` | nomor rekening |
 | `VITE_PAYMENT_ACCOUNT_NAME` | nama pemilik rekening |
-| `VITE_PAYMENT_QR_URL` | gambar QR, mis. `/qris.png` (file di `public/`) |
 | `ALLOW_PRO_SIMULATION` | **false** (produksi) |
 | `PEXELS_API_KEY` / `PIXABAY_API_KEY` | |
 | `RESEND_API_KEY` / `EMAIL_FROM` | |
