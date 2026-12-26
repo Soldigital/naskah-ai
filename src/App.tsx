@@ -8,6 +8,7 @@ import AuthPage from './features/auth/AuthPage';
 import AdminPage from './features/admin/AdminPage';
 import CheckoutPage from './pages/CheckoutPage';
 import LandingPage from './pages/LandingPage';
+import SharePage from './features/share/SharePage';
 import DashboardPage from './pages/DashboardPage';
 import NaskahPage from './features/naskah/NaskahPage';
 import TeleprompterPage from './features/teleprompter/TeleprompterPage';
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/s/:slug" element={<SharePage />} />
         <Route
           path="/app"
           element={
