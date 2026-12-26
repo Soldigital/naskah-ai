@@ -72,3 +72,30 @@ export async function getPublicShare(slug: string): Promise<PublicShare | null> 
     createdAt: data.created_at ? Date.parse(data.created_at) : Date.now(),
   };
 }
+
+export interface MyShare {
+  slug: string;
+  kind: ShareKind;
+  title: string;
+  createdAt: number;
+}
+
+/** The signed-in user's own share links, newest first (content is not fetched). */
+export async function listMyShares(): Promise<MyShare[]> {
+  if (!isCloud()) return [];
+  const { data, error } = await db()
+    .from('shares')
+    .select('slug, kind, title, created_at')
+    .eq('user_id', uid())
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    slug: r.slug, kind: r.kind, title: r.title ?? '', createdAt: Date.parse(r.created_at),
+  }));
+}
+
+/** Revoke a link by deleting its snapshot. The original naskah/ebook is untouched. */
+export async function revokeShare(slug: string): Promise<void> {
+  const { error } = await db().from('shares').delete().eq('slug', slug).eq('user_id', uid());
+  if (error) throw error;
+}

@@ -17,8 +17,9 @@ import { downloadEbookDocx } from '@/lib/export/ebookDocx';
 import { buildEbookHtml } from '@/features/ebook/ebookHtml';
 import { OUTPUT_TABS, type OutputVariant } from '@/features/naskah/types';
 import { EmptyState, Spinner, useToast } from '@/components/ui';
+import ShareLinks from './ShareLinks';
 
-type MainTab = 'naskah' | 'ebook';
+type MainTab = 'naskah' | 'ebook' | 'tautan';
 
 export default function HistoryPage() {
   const [mainTab, setMainTab] = useState<MainTab>('naskah');
@@ -29,8 +30,11 @@ export default function HistoryPage() {
       <div className="tabs">
         <button className={`tab ${mainTab === 'naskah' ? 'active' : ''}`} onClick={() => setMainTab('naskah')}>Naskah</button>
         <button className={`tab ${mainTab === 'ebook' ? 'active' : ''}`} onClick={() => setMainTab('ebook')}>Ebook</button>
+        <button className={`tab ${mainTab === 'tautan' ? 'active' : ''}`} onClick={() => setMainTab('tautan')}>Tautan berbagi</button>
       </div>
-      {mainTab === 'naskah' ? <NaskahHistory /> : <EbookHistory />}
+      {mainTab === 'naskah' && <NaskahHistory />}
+      {mainTab === 'ebook' && <EbookHistory />}
+      {mainTab === 'tautan' && <ShareLinks />}
     </div>
   );
 }
